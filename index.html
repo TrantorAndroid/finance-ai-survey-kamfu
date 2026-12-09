@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="财务智能助手需求问卷：帮助我们了解您的财务团队在自动化、系统与安全部署方面的真实需求。">
+  <meta name="theme-color" content="#123b36">
+  <title>财务智能助手需求问卷</title>
+  <style>
+    :root {
+      --ink: #18302d;
+      --muted: #65736f;
+      --green: #123b36;
+      --green-2: #1d5a50;
+      --mint: #dfeee8;
+      --mint-light: #eef6f2;
+      --paper: #ffffff;
+      --canvas: #f4f5f1;
+      --line: #e1e7e2;
+      --accent: #e9a23b;
+      --danger: #a13d35;
+      --shadow: 0 16px 50px rgba(22, 48, 43, 0.07);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+
+    .topline { height: 5px; background: var(--green); }
+    .page { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+      gap: 48px;
+      padding: 58px 0 38px;
+      align-items: end;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      color: var(--green-2);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .brand-mark {
+      display: inline-grid;
+      grid-template-columns: repeat(2, 8px);
+      grid-template-rows: repeat(2, 8px);
+      gap: 3px;
+      transform: rotate(45deg);
+    }
+    .brand-mark i { display: block; background: var(--green-2); border-radius: 1px; }
+    .brand-mark i:last-child { background: var(--accent); }
+    h1 { margin: 0; max-width: 690px; font-size: clamp(34px, 4.2vw, 54px); line-height: 1.16; letter-spacing: -0.045em; font-weight: 750; }
+    .hero-copy { margin: 20px 0 0; max-width: 680px; color: #52635e; font-size: 16px; line-height: 1.9; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .meta-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid #d7dfda; border-radius: 99px; background: rgba(255,255,255,0.55); color: #52635e; font-size: 13px; }
+    .meta-chip svg { width: 15px; height: 15px; color: var(--green-2); }
+    .hero-note { padding: 25px 26px; background: var(--green); color: #fff; border-radius: var(--radius); box-shadow: var(--shadow); position: relative; overflow: hidden; }
+    .hero-note::after { content: ""; position: absolute; width: 140px; height: 140px; right: -68px; top: -70px; border: 1px solid rgba(255,255,255,0.16); border-radius: 50%; box-shadow: 0 0 0 24px rgba(255,255,255,0.035), 0 0 0 48px rgba(255,255,255,0.025); }
+    .hero-note-label { color: #a9c9be; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; }
+    .hero-note p { margin: 12px 0 0; color: #e4eee9; line-height: 1.85; font-size: 14px; position: relative; z-index: 1; }
+    .hero-note strong { color: #fff; font-weight: 650; }
+
+    .layout { display: grid; grid-template-columns: 238px minmax(0, 1fr); gap: 28px; align-items: start; padding-bottom: 70px; }
+    .sidebar { position: sticky; top: 24px; }
+    .progress-card { padding: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; }
+    .progress-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+    .progress-label { color: var(--muted); font-size: 12px; }
+    .progress-value { color: var(--green-2); font-weight: 750; font-size: 13px; }
+    .progress-track { height: 5px; margin-top: 12px; background: #e8ede9; border-radius: 99px; overflow: hidden; }
+    .progress-bar { width: 0; height: 100%; background: var(--green-2); border-radius: inherit; transition: width 0.3s ease; }
+    .save-status { margin: 10px 0 0; color: #8a9692; font-size: 11px; }
+    .section-nav { display: grid; gap: 3px; margin-top: 18px; }
+    .section-nav a { display: flex; align-items: center; gap: 11px; padding: 10px 12px; text-decoration: none; color: #65736f; border-radius: 10px; font-size: 13px; transition: 0.2s ease; }
+    .section-nav a span { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid #d6dfda; border-radius: 7px; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .section-nav a:hover, .section-nav a.active { background: #e7eee9; color: var(--green); }
+    .section-nav a.active span { color: #fff; border-color: var(--green-2); background: var(--green-2); }
+    .clear-draft { width: 100%; margin-top: 16px; padding: 10px; border: 0; background: transparent; color: #87928e; font-size: 12px; }
+    .clear-draft:hover { color: var(--danger); }
+
+    .form-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .form-intro { display: flex; justify-content: space-between; gap: 24px; padding: 24px 34px; border-bottom: 1px solid var(--line); background: #fbfcfa; }
+    .form-intro p { margin: 0; color: var(--muted); font-size: 13px; }
+    .form-intro .optional { white-space: nowrap; color: var(--green-2); font-weight: 650; }
+    .form-section { padding: 36px 34px 40px; border-bottom: 1px solid var(--line); }
+    .section-heading { display: flex; gap: 15px; align-items: flex-start; margin-bottom: 26px; }
+    .section-number { display: grid; place-items: center; flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; background: var(--mint-light); color: var(--green-2); font-size: 13px; font-weight: 750; }
+    .section-heading h2 { margin: 1px 0 0; font-size: 21px; line-height: 1.4; letter-spacing: -0.02em; }
+    .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    .field > label, .field-label { display: block; margin-bottom: 8px; color: #344b46; font-size: 13px; font-weight: 650; }
+    .optional-tag { margin-left: 6px; color: #95a09c; font-size: 11px; font-weight: 400; }
+    input[type="text"], input[type="email"], input[type="tel"], select, textarea {
+      width: 100%;
+      border: 1px solid #d9e1dc;
+      border-radius: 10px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    input[type="text"], input[type="email"], input[type="tel"], select { height: 45px; padding: 0 13px; }
+    textarea { min-height: 104px; resize: vertical; padding: 12px 13px; line-height: 1.7; }
+    input::placeholder, textarea::placeholder { color: #adb6b2; }
+    input:focus, select:focus, textarea:focus { border-color: #4f8176; box-shadow: 0 0 0 3px rgba(29,90,80,0.09); }
+    select { appearance: none; padding-right: 36px; background-image: linear-gradient(45deg, transparent 50%, #71817b 50%), linear-gradient(135deg, #71817b 50%, transparent 50%); background-position: calc(100% - 17px) 19px, calc(100% - 12px) 19px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+    select:invalid, select.placeholder { color: #8d9994; }
+
+    .demand-legend { display: flex; justify-content: flex-end; gap: 14px; margin: -6px 0 10px; color: #94a09b; font-size: 10px; }
+    .demand-list { border: 1px solid var(--line); border-radius: 13px; overflow: hidden; }
+    .demand-row { display: grid; grid-template-columns: minmax(170px, 0.9fr) minmax(390px, 1.5fr); gap: 18px; align-items: center; padding: 15px 16px; border-bottom: 1px solid var(--line); }
+    .demand-row:last-child { border-bottom: 0; }
+    .demand-row:nth-child(even) { background: #fbfcfb; }
+    .demand-title { font-size: 13px; color: #344b46; }
+    .choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .choice { position: relative; min-width: 0; }
+    .choice input { position: absolute; opacity: 0; pointer-events: none; }
+    .choice span { display: grid; place-items: center; min-height: 34px; padding: 5px 3px; border: 1px solid #e0e6e2; border-radius: 7px; color: #71807b; background: #fff; font-size: 11px; line-height: 1.25; text-align: center; cursor: pointer; transition: 0.18s ease; }
+    .choice span:hover { border-color: #86a99e; color: var(--green-2); }
+    .choice input:checked + span { border-color: var(--green-2); background: var(--green-2); color: #fff; font-weight: 650; }
+    .choice input:focus-visible + span { outline: 3px solid rgba(29,90,80,0.2); outline-offset: 2px; }
+    .after-demand { margin-top: 22px; }
+
+    .notice { display: flex; gap: 12px; align-items: flex-start; padding: 15px 17px; margin-top: 22px; border-radius: 12px; background: var(--mint-light); color: #4c655e; font-size: 12px; }
+    .notice svg { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 1px; color: var(--green-2); }
+    .notice p { margin: 0; }
+    .contact-grid { display: grid; grid-template-columns: 0.8fr 1fr 1.3fr; gap: 14px; }
+
+    .submit-area { padding: 28px 34px 32px; background: #fbfcfa; }
+    .submit-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .submit-hint { max-width: 460px; margin: 0; color: var(--muted); font-size: 12px; }
+    .submit-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 190px; height: 50px; padding: 0 24px; border: 0; border-radius: 11px; background: var(--green); color: #fff; font-weight: 650; box-shadow: 0 8px 22px rgba(18,59,54,0.18); transition: transform 0.18s, background 0.18s; }
+    .submit-button:hover { background: #0c302c; transform: translateY(-1px); }
+    .submit-button svg { width: 18px; height: 18px; }
+    .form-error { min-height: 20px; margin: 10px 0 0; color: var(--danger); font-size: 12px; text-align: right; }
+    .footer { padding: 0 0 38px; color: #8c9793; font-size: 11px; text-align: center; }
+
+    dialog { width: min(570px, calc(100% - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 20px; color: var(--ink); box-shadow: 0 30px 90px rgba(10,35,30,0.26); }
+    dialog::backdrop { background: rgba(13,34,30,0.58); backdrop-filter: blur(4px); }
+    .dialog-body { padding: 32px; }
+    .success-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--mint); color: var(--green-2); }
+    .success-icon svg { width: 24px; height: 24px; }
+    .dialog-body h2 { margin: 18px 0 8px; font-size: 24px; letter-spacing: -0.03em; }
+    .dialog-body > p { margin: 0; color: var(--muted); font-size: 13px; }
+    .recipient { margin: 20px 0; padding: 13px 15px; background: #f2f6f3; border-radius: 10px; font-size: 12px; color: #5e6e69; word-break: break-all; }
+    .recipient strong { display: block; color: var(--ink); font-size: 14px; }
+    .dialog-actions { display: grid; gap: 10px; }
+    .primary-action, .secondary-action { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 18px; border-radius: 10px; text-decoration: none; font-weight: 650; font-size: 14px; }
+    .primary-action { border: 1px solid var(--green); background: var(--green); color: #fff; }
+    .secondary-action { border: 1px solid #d8e1db; background: #fff; color: var(--green); }
+    .action-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .dialog-footnote { margin-top: 16px !important; color: #899590 !important; font-size: 11px !important; }
+    .toast { position: fixed; left: 50%; bottom: 28px; z-index: 20; transform: translate(-50%, 16px); padding: 10px 17px; border-radius: 99px; background: #183d37; color: #fff; font-size: 12px; opacity: 0; pointer-events: none; transition: 0.25s ease; box-shadow: 0 8px 30px rgba(18,59,54,0.2); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; gap: 26px; padding-top: 42px; }
+      .hero-note { max-width: 620px; }
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .progress-card { display: grid; grid-template-columns: 1fr auto; column-gap: 20px; align-items: center; }
+      .progress-top { grid-column: 1; }
+      .progress-track { grid-column: 1; }
+      .save-status { grid-column: 2; grid-row: 1 / 3; margin: 0; }
+      .section-nav, .clear-draft { display: none; }
+      .demand-row { grid-template-columns: minmax(155px, 0.75fr) minmax(360px, 1.5fr); }
+    }
+
+    @media (max-width: 680px) {
+      .page { width: min(100% - 28px, 1180px); }
+      .hero { padding: 32px 0 26px; }
+      h1 { font-size: 34px; }
+      .hero-copy { margin-top: 15px; font-size: 14px; }
+      .hero-note { padding: 20px; }
+      .layout { gap: 16px; padding-bottom: 36px; }
+      .form-card { border-radius: 15px; }
+      .form-intro { padding: 18px 20px; display: block; }
+      .form-intro .optional { margin-top: 4px; }
+      .form-section { padding: 28px 20px 32px; }
+      .section-heading { margin-bottom: 22px; }
+      .section-heading h2 { font-size: 19px; }
+      .field-grid, .contact-grid { grid-template-columns: 1fr; gap: 17px; }
+      .demand-legend { display: none; }
+      .demand-list { border: 0; border-radius: 0; overflow: visible; }
+      .demand-row, .demand-row:nth-child(even) { display: block; padding: 17px 0; border-bottom: 1px solid var(--line); background: transparent; }
+      .demand-title { margin-bottom: 10px; font-weight: 650; }
+      .choices { gap: 5px; }
+      .choice span { min-height: 38px; font-size: 10px; }
+      .submit-area { padding: 24px 20px 26px; }
+      .submit-row { display: grid; gap: 18px; }
+      .submit-button { width: 100%; }
+      .form-error { text-align: left; }
+      .dialog-body { padding: 26px 22px; }
+      .save-status { font-size: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topline"></div>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <div class="eyebrow"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Finance AI · Discovery</div>
+        <h1>财务智能助手<br>需求问卷</h1>
+        <p class="hero-copy">我们正在为财务团队打造一款部署在公司内部的智能助手，帮助减少对账、录凭证、审单据这类重复工作。希望听见您的真实需求，让第一版功能解决真正重要的问题。</p>
+        <div class="hero-meta">
+          <span class="meta-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>约 10 分钟</span>
+          <span class="meta-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>6 个部分</span>
+          <span class="meta-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>回答严格保密</span>
+        </div>
+      </div>
+      <aside class="hero-note">
+        <div class="hero-note-label">填写前，请放心</div>
+        <p>没有标准答案，按实际情况填写即可，<strong>不确定的题目可以跳过</strong>。您的回答仅用于了解需求，我们会严格保密。</p>
+      </aside>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="问卷进度与章节导航">
+        <div class="progress-card">
+          <div class="progress-top"><span class="progress-label">填写进度</span><strong class="progress-value" id="progressValue">0 / 33</strong></div>
+          <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+          <p class="save-status" id="saveStatus">填写内容将自动保存在本机</p>
+        </div>
+        <nav class="section-nav">
+          <a href="#section-1" class="active"><span>01</span>关于您和团队</a>
+          <a href="#section-2"><span>02</span>最想解决的问题</a>
+          <a href="#section-3"><span>03</span>现在的做法</a>
+          <a href="#section-4"><span>04</span>系统与数据</a>
+          <a href="#section-5"><span>05</span>安全与部署</a>
+          <a href="#section-6"><span>06</span>您的期望</a>
+        </nav>
+        <button type="button" class="clear-draft" id="clearDraft">清空全部填写内容</button>
+      </aside>
+
+      <main class="form-card">
+        <div class="form-intro">
+          <p>请根据实际情况选择或填写，大部分题目直接勾选即可。</p>
+          <p class="optional">所有题目均可跳过</p>
+        </div>
+        <form id="surveyForm" novalidate>
+          <section class="form-section" id="section-1">
+            <div class="section-heading"><span class="section-number">01</span><div><h2>关于您和团队</h2><p>帮助我们了解您的组织背景与财务团队规模。</p></div></div>
+            <div class="field-grid">
+              <div class="field"><label for="company">公司名称</label><input type="text" id="company" name="company" data-label="公司名称" maxlength="100" placeholder="请输入公司名称" autocomplete="organization"></div>
+              <div class="field"><label for="industry">所属行业</label><input type="text" id="industry" name="industry" data-label="所属行业" maxlength="60" placeholder="例如：制造业、零售业"></div>
+              <div class="field"><label for="companySize">公司规模</label><select id="companySize" name="companySize" data-label="公司规模"><option value="">请选择</option><option>1–49 人</option><option>50–99 人</option><option>100–499 人</option><option>500–999 人</option><option>1,000–4,999 人</option><option>5,000 人及以上</option></select></div>
+              <div class="field"><label for="financeSize">财务团队人数</label><select id="financeSize" name="financeSize" data-label="财务团队人数"><option value="">请选择</option><option>1–3 人</option><option>4–10 人</option><option>11–20 人</option><option>21–50 人</option><option>51–100 人</option><option>100 人以上</option></select></div>
+            </div>
+          </section>
+
+          <section class="form-section" id="section-2">
+            <div class="section-heading"><span class="section-number">02</span><div><h2>您最想解决哪些问题？</h2><p>请为每一项工作场景选择需求程度。</p></div></div>
+            <div class="demand-legend"><span>非常需要</span><span>比较需要</span><span>一般</span><span>暂不需要</span><span>不了解</span></div>
+            <div class="demand-list">
+              <div class="demand-row"><div class="demand-title">银行流水自动对账</div><div class="choices">
+                <label class="choice"><input type="radio" name="needBank" value="非常需要" data-label="需求程度｜银行流水自动对账"><span>非常需要</span></label><label class="choice"><input type="radio" name="needBank" value="比较需要" data-label="需求程度｜银行流水自动对账"><span>比较需要</span></label><label class="choice"><input type="radio" name="needBank" value="一般" data-label="需求程度｜银行流水自动对账"><span>一般</span></label><label class="choice"><input type="radio" name="needBank" value="暂不需要" data-label="需求程度｜银行流水自动对账"><span>暂不需要</span></label><label class="choice"><input type="radio" name="needBank" value="不了解" data-label="需求程度｜银行流水自动对账"><span>不了解</span></label>
+              </div></div>
+              <div class="demand-row"><div class="demand-title">客户、供应商往来对账</div><div class="choices">
+                <label class="choice"><input type="radio" name="needPartner" value="非常需要" data-label="需求程度｜客户、供应商往来对账"><span>非常需要</span></label><label class="choice"><input type="radio" name="needPartner" value="比较需要" data-label="需求程度｜客户、供应商往来对账"><span>比较需要</span></label><label class="choice"><input type="radio" name="needPartner" value="一般" data-label="需求程度｜客户、供应商往来对账"><span>一般</span></label><label class="choice"><input type="radio" name="needPartner" value="暂不需要" data-label="需求程度｜客户、供应商往来对账"><span>暂不需要</span></label><label class="choice"><input type="radio" name="needPartner" value="不了解" data-label="需求程度｜客户、供应商往来对账"><span>不了解</span></label>
+              </div></div>
+              <div class="demand-row"><div class="demand-title">根据单据自动生成凭证</div><div class="choices">
+                <label class="choice"><input type="radio" name="needVoucher" value="非常需要" data-label="需求程度｜根据单据自动生成凭证"><span>非常需要</span></label><label class="choice"><input type="radio" name="needVoucher" value="比较需要" data-label="需求程度｜根据单据自动生成凭证"><span>比较需要</span></label><label class="choice"><input type="radio" name="needVoucher" value="一般" data-label="需求程度｜根据单据自动生成凭证"><span>一般</span></label><label class="choice"><input type="radio" name="needVoucher" value="暂不需要" data-label="需求程度｜根据单据自动生成凭证"><span>暂不需要</span></label><label class="choice"><input type="radio" name="needVoucher" value="不了解" data-label="需求程度｜根据单据自动生成凭证"><span>不了解</span></label>
+              </div></div>
+              <div class="demand-row"><div class="demand-title">报销单自动审核</div><div class="choices">
+                <label class="choice"><input type="radio" name="needExpense" value="非常需要" data-label="需求程度｜报销单自动审核"><span>非常需要</span></label><label class="choice"><input type="radio" name="needExpense" value="比较需要" data-label="需求程度｜报销单自动审核"><span>比较需要</span></label><label class="choice"><input type="radio" name="needExpense" value="一般" data-label="需求程度｜报销单自动审核"><span>一般</span></label><label class="choice"><input type="radio" name="needExpense" value="暂不需要" data-label="需求程度｜报销单自动审核"><span>暂不需要</span></label><label class="choice"><input type="radio" name="needExpense" value="不了解" data-label="需求程度｜报销单自动审核"><span>不了解</span></label>
+              </div></div>
+              <div class="demand-row"><div class="demand-title">发票识别、验真、查重</div><div class="choices">
+                <label class="choice"><input type="radio" name="needInvoice" value="非常需要" data-label="需求程度｜发票识别、验真、查重"><span>非常需要</span></label><label class="choice"><input type="radio" name="needInvoice" value="比较需要" data-label="需求程度｜发票识别、验真、查重"><span>比较需要</span></label><label class="choice"><input type="radio" name="needInvoice" value="一般" data-label="需求程度｜发票识别、验真、查重"><span>一般</span></label><label class="choice"><input type="radio" name="needInvoice" value="暂不需要" data-label="需求程度｜发票识别、验真、查重"><span>暂不需要</span></label><label class="choice"><input type="radio" name="needInvoice" value="不了解" data-label="需求程度｜发票识别、验真、查重"><span>不了解</span></label>
+              </div></div>
+              <div class="demand-row"><div class="demand-title">月结进度跟踪与检查</div><div class="choices">
+                <label class="choice"><input type="radio" name="needClosing" value="非常需要" data-label="需求程度｜月结进度跟踪与检查"><span>非常需要</span></label><label class="choice"><input type="radio" name="needClosing" value="比较需要" data-label="需求程度｜月结进度跟踪与检查"><span>比较需要</span></label><label class="choice"><input type="radio" name="needClosing" value="一般" data-label="需求程度｜月结进度跟踪与检查"><span>一般</span></label><label class="choice"><input type="radio" name="needClosing" value="暂不需要" data-label="需求程度｜月结进度跟踪与检查"><span>暂不需要</span></label><label class="choice"><input type="radio" name="needClosing" value="不了解" data-label="需求程度｜月结进度跟踪与检查"><span>不了解</span></label>
+              </div></div>
+              <div class="demand-row"><div class="demand-title">税务申报资料准备</div><div class="choices">
+                <label class="choice"><input type="radio" name="needTax" value="非常需要" data-label="需求程度｜税务申报资料准备"><span>非常需要</span></label><label class="choice"><input type="radio" name="needTax" value="比较需要" data-label="需求程度｜税务申报资料准备"><span>比较需要</span></label><label class="choice"><input type="radio" name="needTax" value="一般" data-label="需求程度｜税务申报资料准备"><span>一般</span></label><label class="choice"><input type="radio" name="needTax" value="暂不需要" data-label="需求程度｜税务申报资料准备"><span>暂不需要</span></label><label class="choice"><input type="radio" name="needTax" value="不了解" data-label="需求程度｜税务申报资料准备"><span>不了解</span></label>
+              </div></div>
+              <div class="demand-row"><div class="demand-title">预算差异分析与报告撰写</div><div class="choices">
+                <label class="choice"><input type="radio" name="needBudget" value="非常需要" data-label="需求程度｜预算差异分析与报告撰写"><span>非常需要</span></label><label class="choice"><input type="radio" name="needBudget" value="比较需要" data-label="需求程度｜预算差异分析与报告撰写"><span>比较需要</span></label><label class="choice"><input type="radio" name="needBudget" value="一般" data-label="需求程度｜预算差异分析与报告撰写"><span>一般</span></label><label class="choice"><input type="radio" name="needBudget" value="暂不需要" data-label="需求程度｜预算差异分析与报告撰写"><span>暂不需要</span></label><label class="choice"><input type="radio" name="needBudget" value="不了解" data-label="需求程度｜预算差异分析与报告撰写"><span>不了解</span></label>
+              </div></div>
+              <div class="demand-row"><div class="demand-title">财务制度智能问答</div><div class="choices">
+                <label class="choice"><input type="radio" name="needPolicy" value="非常需要" data-label="需求程度｜财务制度智能问答"><span>非常需要</span></label><label class="choice"><input type="radio" name="needPolicy" value="比较需要" data-label="需求程度｜财务制度智能问答"><span>比较需要</span></label><label class="choice"><input type="radio" name="needPolicy" value="一般" data-label="需求程度｜财务制度智能问答"><span>一般</span></label><label class="choice"><input type="radio" name="needPolicy" value="暂不需要" data-label="需求程度｜财务制度智能问答"><span>暂不需要</span></label><label class="choice"><input type="radio" name="needPolicy" value="不了解" data-label="需求程度｜财务制度智能问答"><span>不了解</span></label>
+              </div></div>
+            </div>
+            <div class="field-grid after-demand">
+              <div class="field full"><label for="otherNeed">其他需求<span class="optional-tag">请写在这里</span></label><textarea id="otherNeed" name="otherNeed" data-label="其他需求" maxlength="500" placeholder="还有哪些重复、耗时或容易出错的财务工作？"></textarea></div>
+              <div class="field full"><label for="topPriority">如果只能先解决一件事，您会选：</label><textarea id="topPriority" name="topPriority" data-label="最优先解决的一件事" maxlength="300" placeholder="请填写最希望优先解决的一件事"></textarea></div>
+            </div>
+          </section>
+
+          <section class="form-section" id="section-3">
+            <div class="section-heading"><span class="section-number">03</span><div><h2>现在的做法</h2><p>了解当前流程与重复性工作的实际投入。</p></div></div>
+            <div class="field-grid">
+              <div class="field"><label for="closingDays">每月结账大约需要几天</label><select id="closingDays" name="closingDays" data-label="每月结账所需时间"><option value="">请选择</option><option>1–3 天</option><option>4–5 天</option><option>6–10 天</option><option>11–15 天</option><option>15 天以上</option><option>不固定 / 不清楚</option></select></div>
+              <div class="field"><label for="workMethod">日常工作主要怎么完成</label><select id="workMethod" name="workMethod" data-label="日常工作主要完成方式"><option value="">请选择</option><option>Excel 为主</option><option>财务软件 + Excel</option><option>已高度自动化</option><option>外包 / 代理记账</option><option>其他方式</option></select></div>
+              <div class="field full"><label for="repeatTime">每位财务人员花在重复性工作上的时间</label><select id="repeatTime" name="repeatTime" data-label="重复性工作时间占比"><option value="">请选择</option><option>20% 以下</option><option>20%–40%</option><option>41%–60%</option><option>61%–80%</option><option>80% 以上</option><option>不清楚</option></select></div>
+              <div class="field full"><label for="painPoint">最让您头疼的一件事<span class="optional-tag">一句话即可</span></label><textarea id="painPoint" name="painPoint" data-label="最头疼的一件事" maxlength="300" placeholder="例如：月底需要从多个网银下载流水，再逐笔核对，耗时且容易遗漏。"></textarea></div>
+            </div>
+          </section>
+
+          <section class="form-section" id="section-4">
+            <div class="section-heading"><span class="section-number">04</span><div><h2>系统与数据</h2><p>了解现有软件环境与可用于测试的数据条件。</p></div></div>
+            <div class="field-grid">
+              <div class="field"><label for="financeSoftware">正在使用的财务软件</label><select id="financeSoftware" name="financeSoftware" data-label="正在使用的财务软件"><option value="">请选择</option><option>用友</option><option>金蝶</option><option>SAP</option><option>Oracle</option><option>浪潮</option><option>速达</option><option>管家婆</option><option>自研系统</option><option>Excel / 无正式软件</option><option>其他</option></select></div>
+              <div class="field"><label for="softwareVersion">软件名称和版本<span class="optional-tag">如知道</span></label><input type="text" id="softwareVersion" name="softwareVersion" data-label="软件名称和版本" maxlength="120" placeholder="例如：金蝶云星空 8.1"></div>
+              <div class="field"><label for="expenseSystem">是否有报销 / 费控系统</label><select id="expenseSystem" name="expenseSystem" data-label="是否有报销或费控系统"><option value="">请选择</option><option>有，已在使用</option><option>正在实施</option><option>计划引入</option><option>没有</option><option>不清楚</option></select></div>
+              <div class="field"><label for="bankFlow">银行流水怎么获取</label><select id="bankFlow" name="bankFlow" data-label="银行流水获取方式"><option value="">请选择</option><option>网银下载后导入</option><option>银企直联</option><option>银行 API</option><option>人工整理 / 录入</option><option>多种方式并用</option><option>其他</option></select></div>
+              <div class="field full"><label for="sampleData">能否提供过去 3 个月的脱敏样例数据供测试</label><select id="sampleData" name="sampleData" data-label="能否提供过去 3 个月的脱敏样例数据"><option value="">请选择</option><option>可以</option><option>审批后可以</option><option>暂时不能</option><option>不能</option><option>需要进一步沟通</option></select></div>
+            </div>
+          </section>
+
+          <section class="form-section" id="section-5">
+            <div class="section-heading"><span class="section-number">05</span><div><h2>安全与部署</h2><p>明确数据边界、信创要求与上线审批条件。</p></div></div>
+            <div class="field-grid">
+              <div class="field full"><label for="dataBoundary">财务数据能否传到公司内网以外</label><select id="dataBoundary" name="dataBoundary" data-label="财务数据能否传到公司内网以外"><option value="">请选择</option><option>可以</option><option>不可以</option><option>部分脱敏数据可以</option><option>经过审批后可以</option><option>不确定</option></select></div>
+              <div class="field full"><label for="xinchuang">是否要求使用国产服务器、操作系统或数据库（信创）</label><select id="xinchuang" name="xinchuang" data-label="是否有信创要求"><option value="">请选择</option><option>是，全部需要国产化</option><option>部分组件有要求</option><option>没有要求</option><option>不确定</option></select></div>
+              <div class="field"><label for="server">公司内部是否有可用于部署的服务器</label><select id="server" name="server" data-label="是否有可用于部署的服务器"><option value="">请选择</option><option>有，可以部署</option><option>有，但需要申请资源</option><option>暂时没有</option><option>不确定</option></select></div>
+              <div class="field"><label for="itApproval">上线前是否需要经过 IT 或安全部门审批</label><select id="itApproval" name="itApproval" data-label="上线前是否需要 IT 或安全部门审批"><option value="">请选择</option><option>需要</option><option>不需要</option><option>视部署方式而定</option><option>不确定</option></select></div>
+            </div>
+          </section>
+
+          <section class="form-section" id="section-6">
+            <div class="section-heading"><span class="section-number">06</span><div><h2>您的期望</h2><p>告诉我们您的顾虑，以及是否愿意进一步参与试用。</p></div></div>
+            <div class="field-grid">
+              <div class="field"><label for="aiConcern">对使用 AI 最大的顾虑</label><select id="aiConcern" name="aiConcern" data-label="对使用 AI 最大的顾虑"><option value="">请选择</option><option>数据安全与泄露</option><option>结果不准确</option><option>难以与现有系统集成</option><option>合规与审计要求</option><option>员工接受度</option><option>成本与投入产出</option><option>其他</option><option>暂时没有顾虑</option></select></div>
+              <div class="field"><label for="freeTrial">是否愿意参加免费试用</label><select id="freeTrial" name="freeTrial" data-label="是否愿意参加免费试用"><option value="">请选择</option><option>愿意</option><option>愿意，希望先沟通细节</option><option>暂不愿意</option><option>需要内部评估</option></select></div>
+              <div class="field full"><label for="comments">其他想告诉我们的</label><textarea id="comments" name="comments" data-label="其他想告诉我们的内容" maxlength="500" placeholder="任何建议、期待或补充说明都可以写在这里"></textarea></div>
+            </div>
+            <div class="after-demand">
+              <div class="field-label">联系方式<span class="optional-tag">方便我们跟进，可选</span></div>
+              <div class="contact-grid">
+                <div class="field"><label for="contactName" class="field-label">联系人</label><input type="text" id="contactName" name="contactName" data-label="联系人" maxlength="40" placeholder="姓名" autocomplete="name"></div>
+                <div class="field"><label for="contactPhone" class="field-label">电话</label><input type="tel" id="contactPhone" name="contactPhone" data-label="联系电话" maxlength="30" placeholder="手机或座机" autocomplete="tel"></div>
+                <div class="field"><label for="contactEmail" class="field-label">邮箱</label><input type="email" id="contactEmail" name="contactEmail" data-label="联系邮箱" maxlength="100" placeholder="name@company.com" autocomplete="email"></div>
+              </div>
+            </div>
+            <div class="notice">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+              <p>本页面不将答案存入第三方数据库。草稿仅保存在您当前使用的浏览器中；提交后将生成一封邮件，需在您的邮件客户端中点击“发送”才会回传答案。</p>
+            </div>
+          </section>
+
+          <div class="submit-area">
+            <div class="submit-row">
+              <p class="submit-hint">感谢您的时间！提交后请检查邮件内容并点击发送。我们会在汇总后与您联系，一起确定第一版的功能。</p>
+              <button type="submit" class="submit-button">生成并发送答卷<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg></button>
+            </div>
+            <p class="form-error" id="formError" role="alert"></p>
+          </div>
+        </form>
+      </main>
+    </div>
+    <footer class="footer">财务智能助手需求问卷 · 您的回答仅用于需求调研</footer>
+  </div>
+
+  <dialog id="successDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-body">
+      <div class="success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg></div>
+      <h2 id="dialogTitle">答卷已生成</h2>
+      <p>还差最后一步：请打开邮件并点击“发送”。如果邮件内容不完整，可复制答卷后粘贴到邮件中。</p>
+      <div class="recipient">答案接收邮箱<strong>fujunjie@kamfu.com.cn</strong></div>
+      <div class="dialog-actions">
+        <a href="#" class="primary-action" id="emailLink">打开邮件，确认发送</a>
+        <div class="action-pair"><button type="button" class="secondary-action" id="copyAnswer">复制答卷</button><button type="button" class="secondary-action" id="downloadAnswer">下载答卷</button></div>
+      </div>
+      <p class="dialog-footnote">为保护您的信息，关闭本窗口不会自动发送任何内容。</p>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function() {
+      "use strict";
+      var form = document.getElementById("surveyForm");
+      var fields = Array.prototype.slice.call(form.querySelectorAll("[data-label]"));
+      var uniqueFields = fields.filter(function(field, index, all) {
+        return all.findIndex(function(item) { return item.dataset.label === field.dataset.label; }) === index;
+      });
+      var progressValue = document.getElementById("progressValue");
+      var progressBar = document.getElementById("progressBar");
+      var saveStatus = document.getElementById("saveStatus");
+      var formError = document.getElementById("formError");
+      var dialog = document.getElementById("successDialog");
+      var emailLink = document.getElementById("emailLink");
+      var toast = document.getElementById("toast");
+      var storageKey = "finance-ai-survey-draft-v1";
+      var answerText = "";
+      var toastTimer;
+      var saveTimer;
+
+      function getValues() {
+        var values = {};
+        uniqueFields.forEach(function(field) {
+          var group = fields.filter(function(item) { return item.dataset.label === field.dataset.label; });
+          if (field.type === "radio") {
+            var checked = group.find(function(item) { return item.checked; });
+            if (checked) values[field.name] = checked.value;
+          } else if (field.value.trim()) {
+            values[field.name] = field.value.trim();
+          }
+        });
+        return values;
+      }
+
+      function updateProgress() {
+        var values = getValues();
+        var count = Object.keys(values).length;
+        progressValue.textContent = count + " / " + uniqueFields.length;
+        progressBar.style.width = Math.round(count / uniqueFields.length * 100) + "%";
+        return values;
+      }
+
+      function saveDraft() {
+        window.clearTimeout(saveTimer);
+        saveTimer = window.setTimeout(function() {
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(getValues()));
+            var now = new Date();
+            saveStatus.textContent = "草稿已保存 " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+          } catch (error) {
+            saveStatus.textContent = "当前浏览器无法保存草稿";
+          }
+        }, 250);
+      }
+
+      function restoreDraft() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+          Object.keys(saved).forEach(function(name) {
+            var matches = fields.filter(function(field) { return field.name === name; });
+            matches.forEach(function(field) {
+              if (field.type === "radio") field.checked = field.value === saved[name];
+              else field.value = saved[name];
+            });
+          });
+          if (Object.keys(saved).length) saveStatus.textContent = "已恢复上次填写的草稿";
+        } catch (error) {
+          saveStatus.textContent = "填写内容将自动保存在本机";
+        }
+      }
+
+      function showToast(message) {
+        window.clearTimeout(toastTimer);
+        toast.textContent = message;
+        toast.classList.add("show");
+        toastTimer = window.setTimeout(function() { toast.classList.remove("show"); }, 2400);
+      }
+
+      function buildAnswer() {
+        var values = getValues();
+        var lines = ["财务智能助手需求问卷", "提交时间：" + new Date().toLocaleString("zh-CN", { hour12: false }), ""];
+        var currentSection = "";
+        uniqueFields.forEach(function(field) {
+          if (!values[field.name]) return;
+          var section = field.closest("section").querySelector("h2").textContent;
+          if (section !== currentSection) {
+            lines.push("", "【" + section + "】");
+            currentSection = section;
+          }
+          lines.push(field.dataset.label + "：" + values[field.name]);
+        });
+        lines.push("", "——", "本答卷由在线问卷生成，仅用于需求调研。");
+        return lines.join("\n");
+      }
+
+      form.addEventListener("input", function() {
+        formError.textContent = "";
+        updateProgress();
+        saveDraft();
+      });
+      form.addEventListener("change", function() {
+        updateProgress();
+        saveDraft();
+      });
+
+      form.addEventListener("submit", function(event) {
+        event.preventDefault();
+        formError.textContent = "";
+        var email = document.getElementById("contactEmail");
+        if (email.value && !email.validity.valid) {
+          formError.textContent = "请检查联系邮箱格式，或将该字段留空。";
+          email.focus();
+          email.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        var values = updateProgress();
+        if (!Object.keys(values).length) {
+          formError.textContent = "请至少填写一项内容后再生成答卷。";
+          document.getElementById("section-1").scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+        answerText = buildAnswer();
+        var company = values.company || "未填写公司";
+        var subject = "财务智能助手需求问卷｜" + company;
+        emailLink.href = "mailto:fujunjie@kamfu.com.cn?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(answerText);
+        if (typeof dialog.showModal === "function") dialog.showModal();
+        else window.location.href = emailLink.href;
+      });
+
+      document.getElementById("copyAnswer").addEventListener("click", function() {
+        function fallbackCopy() {
+          var textarea = document.createElement("textarea");
+          textarea.value = answerText;
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          var success = document.execCommand("copy");
+          textarea.remove();
+          showToast(success ? "答卷已复制" : "复制失败，请使用下载功能");
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(answerText).then(function() { showToast("答卷已复制"); }).catch(fallbackCopy);
+        } else fallbackCopy();
+      });
+
+      document.getElementById("downloadAnswer").addEventListener("click", function() {
+        var blob = new Blob(["\ufeff" + answerText], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        var company = document.getElementById("company").value.trim() || "未命名";
+        link.href = url;
+        link.download = "财务智能助手需求问卷_" + company.replace(/[\\/:*?\"<>|]/g, "_") + ".txt";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast("答卷已下载");
+      });
+
+      document.getElementById("clearDraft").addEventListener("click", function() {
+        if (!window.confirm("确定要清空全部填写内容吗？此操作无法撤销。")) return;
+        try { localStorage.removeItem(storageKey); } catch (error) {}
+        form.reset();
+        answerText = "";
+        updateProgress();
+        saveStatus.textContent = "填写内容已清空";
+        formError.textContent = "";
+        showToast("已清空全部内容");
+      });
+
+      var navLinks = Array.prototype.slice.call(document.querySelectorAll(".section-nav a"));
+      if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (!entry.isIntersecting) return;
+            navLinks.forEach(function(link) { link.classList.toggle("active", link.getAttribute("href") === "#" + entry.target.id); });
+          });
+        }, { rootMargin: "-15% 0px -70% 0px" });
+        document.querySelectorAll(".form-section").forEach(function(section) { observer.observe(section); });
+      }
+
+      restoreDraft();
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
