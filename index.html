@@ -152,6 +152,7 @@
     .submit-hint { max-width: 460px; margin: 0; color: var(--muted); font-size: 12px; }
     .submit-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 190px; height: 50px; padding: 0 24px; border: 0; border-radius: 11px; background: var(--green); color: #fff; font-weight: 650; box-shadow: 0 8px 22px rgba(18,59,54,0.18); transition: transform 0.18s, background 0.18s; }
     .submit-button:hover { background: #0c302c; transform: translateY(-1px); }
+    .submit-button:disabled { opacity: 0.65; cursor: wait; transform: none; }
     .submit-button svg { width: 18px; height: 18px; }
     .form-error { min-height: 20px; margin: 10px 0 0; color: var(--danger); font-size: 12px; text-align: right; }
     .footer { padding: 0 0 38px; color: #8c9793; font-size: 11px; text-align: center; }
@@ -264,7 +265,12 @@
           <p>请根据实际情况选择或填写，大部分题目直接勾选即可。</p>
           <p class="optional">所有题目均可跳过</p>
         </div>
-        <form id="surveyForm" novalidate>
+        <form id="surveyForm" action="https://formsubmit.co/fujunjie@kamfu.com.cn" method="POST" novalidate>
+          <input type="hidden" name="_subject" value="财务智能助手需求问卷｜新答卷">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_url" value="https://trantorandroid.github.io/finance-ai-survey-kamfu/">
+          <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
           <section class="form-section" id="section-1">
             <div class="section-heading"><span class="section-number">01</span><div><h2>关于您和团队</h2><p>帮助我们了解您的组织背景与财务团队规模。</p></div></div>
             <div class="field-grid">
@@ -361,14 +367,14 @@
             </div>
             <div class="notice">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
-              <p>本页面不将答案存入第三方数据库。草稿仅保存在您当前使用的浏览器中；提交后将生成一封邮件，需在您的邮件客户端中点击“发送”才会回传答案。</p>
+              <p>答案仅用于需求调研。提交后通过 FormSubmit 邮件服务自动转发给我们，不会公开展示；服务方可能保留提交记录，最长 30 天。草稿仅保存在您当前使用的浏览器中，提交成功后自动清除。</p>
             </div>
           </section>
 
           <div class="submit-area">
             <div class="submit-row">
-              <p class="submit-hint">感谢您的时间！提交后请检查邮件内容并点击发送。我们会在汇总后与您联系，一起确定第一版的功能。</p>
-              <button type="submit" class="submit-button">生成并发送答卷<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg></button>
+              <p class="submit-hint">感谢您的时间！点击提交后答案将自动回传，无需再打开邮件。提交成功后，我们会在汇总后与您联系，一起确定第一版的功能。</p>
+              <button type="submit" class="submit-button" id="submitButton"><span id="submitButtonText">提交答卷</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg></button>
             </div>
             <p class="form-error" id="formError" role="alert"></p>
           </div>
@@ -381,14 +387,15 @@
   <dialog id="successDialog" aria-labelledby="dialogTitle">
     <div class="dialog-body">
       <div class="success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg></div>
-      <h2 id="dialogTitle">答卷已生成</h2>
-      <p>还差最后一步：请打开邮件并点击“发送”。如果邮件内容不完整，可复制答卷后粘贴到邮件中。</p>
+      <h2 id="dialogTitle">提交成功</h2>
+      <p id="dialogMessage">我们已收到您的答卷，无需再发送邮件。感谢您的时间！</p>
       <div class="recipient">答案接收邮箱<strong>fujunjie@kamfu.com.cn</strong></div>
       <div class="dialog-actions">
-        <a href="#" class="primary-action" id="emailLink">打开邮件，确认发送</a>
+        <button type="button" class="primary-action" id="closeDialog">完成</button>
+        <a href="#" class="primary-action" id="emailLink" style="display:none">使用邮件备用发送</a>
         <div class="action-pair"><button type="button" class="secondary-action" id="copyAnswer">复制答卷</button><button type="button" class="secondary-action" id="downloadAnswer">下载答卷</button></div>
       </div>
-      <p class="dialog-footnote">为保护您的信息，关闭本窗口不会自动发送任何内容。</p>
+      <p class="dialog-footnote" id="dialogFootnote">如需留存，可在本机复制或下载一份答卷备份。</p>
     </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -407,6 +414,11 @@
       var formError = document.getElementById("formError");
       var dialog = document.getElementById("successDialog");
       var emailLink = document.getElementById("emailLink");
+      var submitButton = document.getElementById("submitButton");
+      var submitButtonText = document.getElementById("submitButtonText");
+      var dialogTitle = document.getElementById("dialogTitle");
+      var dialogMessage = document.getElementById("dialogMessage");
+      var dialogFootnote = document.getElementById("dialogFootnote");
       var toast = document.getElementById("toast");
       var storageKey = "finance-ai-survey-draft-v1";
       var answerText = "";
@@ -488,6 +500,15 @@
         return lines.join("\n");
       }
 
+      function showResult(success, message) {
+        dialogTitle.textContent = success ? "提交成功" : "暂未提交成功";
+        dialogMessage.textContent = message;
+        dialogFootnote.textContent = success ? "如需留存，可在本机复制或下载一份答卷备份。" : "答案仍保留在页面中。您可以重试，或使用邮件备用发送、下载答卷。";
+        emailLink.style.display = success ? "none" : "inline-flex";
+        if (typeof dialog.showModal === "function") dialog.showModal();
+        else showToast(message);
+      }
+
       form.addEventListener("input", function() {
         formError.textContent = "";
         updateProgress();
@@ -510,7 +531,7 @@
         }
         var values = updateProgress();
         if (!Object.keys(values).length) {
-          formError.textContent = "请至少填写一项内容后再生成答卷。";
+          formError.textContent = "请至少填写一项内容后再提交答卷。";
           document.getElementById("section-1").scrollIntoView({ behavior: "smooth" });
           return;
         }
@@ -518,8 +539,59 @@
         var company = values.company || "未填写公司";
         var subject = "财务智能助手需求问卷｜" + company;
         emailLink.href = "mailto:fujunjie@kamfu.com.cn?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(answerText);
-        if (typeof dialog.showModal === "function") dialog.showModal();
-        else window.location.href = emailLink.href;
+
+        var payload = {
+          _subject: subject,
+          _template: "table",
+          _captcha: "false",
+          _url: "https://trantorandroid.github.io/finance-ai-survey-kamfu/",
+          name: company,
+          "提交时间": new Date().toLocaleString("zh-CN", { hour12: false }),
+          "完整答卷": answerText
+        };
+        if (values.contactName) payload["联系人"] = values.contactName;
+        if (values.contactPhone) payload["联系电话"] = values.contactPhone;
+        if (values.contactEmail) {
+          payload.email = values.contactEmail;
+          payload._replyto = values.contactEmail;
+        }
+        var honey = form.querySelector("[name='_honey']");
+        if (honey && honey.value) return;
+
+        submitButton.disabled = true;
+        submitButtonText.textContent = "正在提交…";
+        formError.textContent = "";
+        var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timeout = window.setTimeout(function() { if (controller) controller.abort(); }, 25000);
+
+        fetch("https://formsubmit.co/ajax/fujunjie@kamfu.com.cn", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller ? controller.signal : undefined
+        }).then(function(response) {
+          return response.json().catch(function() { throw new Error("服务返回格式异常，请稍后重试。"); });
+        }).then(function(data) {
+          window.clearTimeout(timeout);
+          submitButton.disabled = false;
+          submitButtonText.textContent = "提交答卷";
+          if (String(data.success) !== "true") {
+            throw new Error(data.message || "提交服务暂不可用，请稍后重试。");
+          }
+          try { localStorage.removeItem(storageKey); } catch (error) {}
+          saveStatus.textContent = "答卷已提交，本机草稿已清除";
+          showResult(true, "我们已收到您的答卷，无需再发送邮件。感谢您的时间！");
+        }).catch(function(error) {
+          window.clearTimeout(timeout);
+          submitButton.disabled = false;
+          submitButtonText.textContent = "提交答卷";
+          var message = error.name === "AbortError" ? "提交超时，答案尚未回传。请检查网络后重试。" : (error.message || "网络异常，答案尚未回传。请重试。");
+          showResult(false, message);
+        });
+      });
+
+      document.getElementById("closeDialog").addEventListener("click", function() {
+        dialog.close();
       });
 
       document.getElementById("copyAnswer").addEventListener("click", function() {
