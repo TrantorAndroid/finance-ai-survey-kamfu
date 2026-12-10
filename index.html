@@ -270,6 +270,7 @@
           <input type="hidden" name="_template" value="table">
           <input type="hidden" name="_captcha" value="false">
           <input type="hidden" name="_url" value="https://trantorandroid.github.io/finance-ai-survey-kamfu/">
+          <input type="hidden" name="_next" value="https://trantorandroid.github.io/finance-ai-survey-kamfu/thanks.html">
           <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
           <section class="form-section" id="section-1">
             <div class="section-heading"><span class="section-number">01</span><div><h2>关于您和团队</h2><p>帮助我们了解您的组织背景与财务团队规模。</p></div></div>
@@ -519,6 +520,17 @@
         saveDraft();
       });
 
+      function setSubmissionField(name, value) {
+        var input = form.querySelector("input[type='hidden'][name='" + name + "']");
+        if (!input) {
+          input = document.createElement("input");
+          input.type = "hidden";
+          input.name = name;
+          form.appendChild(input);
+        }
+        input.value = value;
+      }
+
       form.addEventListener("submit", function(event) {
         event.preventDefault();
         formError.textContent = "";
@@ -535,59 +547,31 @@
           document.getElementById("section-1").scrollIntoView({ behavior: "smooth" });
           return;
         }
-        answerText = buildAnswer();
-        var company = values.company || "未填写公司";
-        var subject = "财务智能助手需求问卷｜" + company;
-        emailLink.href = "mailto:fujunjie@kamfu.com.cn?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(answerText);
-
-        var payload = {
-          _subject: subject,
-          _template: "table",
-          _captcha: "false",
-          _url: "https://trantorandroid.github.io/finance-ai-survey-kamfu/",
-          name: company,
-          "提交时间": new Date().toLocaleString("zh-CN", { hour12: false }),
-          "完整答卷": answerText
-        };
-        if (values.contactName) payload["联系人"] = values.contactName;
-        if (values.contactPhone) payload["联系电话"] = values.contactPhone;
-        if (values.contactEmail) {
-          payload.email = values.contactEmail;
-          payload._replyto = values.contactEmail;
-        }
         var honey = form.querySelector("[name='_honey']");
         if (honey && honey.value) return;
 
-        submitButton.disabled = true;
-        submitButtonText.textContent = "正在提交…";
-        formError.textContent = "";
-        var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        var timeout = window.setTimeout(function() { if (controller) controller.abort(); }, 25000);
+        answerText = buildAnswer();
+        var company = values.company || "未填写公司";
+        var subject = "财务智能助手需求问卷｜" + company;
+        setSubmissionField("_subject", subject);
+        setSubmissionField("name", company);
+        setSubmissionField("提交时间", new Date().toLocaleString("zh-CN", { hour12: false }));
+        setSubmissionField("完整答卷", answerText);
+        if (values.contactEmail) {
+          setSubmissionField("email", values.contactEmail);
+          setSubmissionField("_replyto", values.contactEmail);
+        }
 
-        fetch("https://formsubmit.co/ajax/fujunjie@kamfu.com.cn", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(payload),
-          signal: controller ? controller.signal : undefined
-        }).then(function(response) {
-          return response.json().catch(function() { throw new Error("服务返回格式异常，请稍后重试。"); });
-        }).then(function(data) {
-          window.clearTimeout(timeout);
+        submitButton.disabled = true;
+        submitButtonText.textContent = "正在提交，请稍候…";
+        HTMLFormElement.prototype.submit.call(form);
+      });
+
+      window.addEventListener("pageshow", function(event) {
+        if (event.persisted) {
           submitButton.disabled = false;
           submitButtonText.textContent = "提交答卷";
-          if (String(data.success) !== "true") {
-            throw new Error(data.message || "提交服务暂不可用，请稍后重试。");
-          }
-          try { localStorage.removeItem(storageKey); } catch (error) {}
-          saveStatus.textContent = "答卷已提交，本机草稿已清除";
-          showResult(true, "我们已收到您的答卷，无需再发送邮件。感谢您的时间！");
-        }).catch(function(error) {
-          window.clearTimeout(timeout);
-          submitButton.disabled = false;
-          submitButtonText.textContent = "提交答卷";
-          var message = error.name === "AbortError" ? "提交超时，答案尚未回传。请检查网络后重试。" : (error.message || "网络异常，答案尚未回传。请重试。");
-          showResult(false, message);
-        });
+        }
       });
 
       document.getElementById("closeDialog").addEventListener("click", function() {
